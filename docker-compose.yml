@@ -1,0 +1,30 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: unless-stopped
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
+    ports:
+      - "127.0.0.1:11435:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  webui:
+    image: ghcr.io/open-webui/open-webui:latest
+    container_name: ollama-webui
+    restart: unless-stopped
+    ports:
+      - "3000:8080"                    # WebUI écoute 8080 dans le conteneur
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - DEFAULT_USER_ROLE=admin        # TEMPORAIRE: facilite le premier accès
+    depends_on:
+      - ollama
+    volumes:
+      - open_webui_data:/app/backend/data
+
+volumes:
+  ollama_data:
+  open_webui_data:
+
